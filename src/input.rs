@@ -76,6 +76,7 @@ pub fn handle_filelist_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers
             }
             _ => {}
         }
+
         return;
     }
 

@@ -11,7 +11,6 @@ use std::time::UNIX_EPOCH;
 
 //RENDERING
 pub fn render(f: &mut Frame, app: &mut App) {
-    let t = &app.theme;
     let area = f.area();
 
     //outer layout: topbar/body/statusbar
@@ -44,7 +43,7 @@ pub fn render_topbar(f: &mut Frame, app: &App, area: ratatui::layout::Rect) {
     let t = &app.theme;
     let bar = Paragraph::new(Line::from(vec![
         Span::styled(
-            "blin",
+            "🥞 blin",
             Style::default()
                 .fg(t.topbar_fg)
                 .add_modifier(Modifier::BOLD),
@@ -122,7 +121,7 @@ pub fn render_file_list(f: &mut Frame, app: &mut App, area: ratatui::layout::Rec
             };
 
             if entry.is_broken {
-                let (glyph, color) = icons::icon_for(entry);
+                let (glyph, color) = icons::icon_for(entry, &app.theme);
                 let line = Line::from(vec![
                     Span::styled(num, num_style),
                     Span::styled(format!("{glyph} "), Style::default().fg(color)),
@@ -133,10 +132,10 @@ pub fn render_file_list(f: &mut Frame, app: &mut App, area: ratatui::layout::Rec
             }
 
             if entry.is_dir {
-                let (glyph, color) = icons::icon_for(entry);
+                let (glyph, color) = icons::icon_for(entry, &app.theme);
                 let line = Line::from(vec![
                     Span::styled(num, num_style),
-                    Span::styled(format!("{glyph} "), Style::default().fg(t.dir_fg)),
+                    Span::styled(format!("{glyph} "), Style::default().fg(color)),
                     Span::styled(
                         format!("{}/", display_name),
                         Style::default().fg(t.dir_fg).add_modifier(Modifier::BOLD),
@@ -149,7 +148,7 @@ pub fn render_file_list(f: &mut Frame, app: &mut App, area: ratatui::layout::Rec
                     .map(|s| human_bytes(s as f64).replace("666", "between 665 and 667"))
                     .unwrap_or_else(|| "—".to_string());
 
-                let (glyph, color) = icons::icon_for(entry);
+                let (glyph, color) = icons::icon_for(entry, &app.theme);
                 let line = Line::from(vec![
                     Span::styled(num, num_style),
                     Span::styled(format!("{glyph} "), Style::default().fg(color)),

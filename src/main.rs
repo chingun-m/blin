@@ -1,20 +1,10 @@
 use crossterm::event::{self, Event, KeyCode};
-use crossterm::style::SetStyle;
-use crossterm::terminal;
-use human_bytes::human_bytes;
-use ratatui::symbols::line::DOUBLE_VERTICAL_RIGHT;
-use ratatui::{
-    Frame,
-    layout::{Constraint, Direction, Layout},
-    style::{Color, Modifier, Style},
-    text::{Line, Span},
-    widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
-};
+use ratatui::widgets::ListState;
 use serde::{Deserialize, Serialize};
-use std::io::{self, Write};
+use std::fs;
+use std::io::{self};
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
-use std::{default, fs, string};
 
 mod file_ops;
 mod icons;
@@ -431,11 +421,11 @@ impl App {
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_else(|| p.clone());
-            items.push(format!("  \u{f08d} {}", label));
+            items.push(format!("  📍 {}", label));
         }
         items.push("-This PC-".to_string());
         for d in &self.drives {
-            items.push(format!("  \u{f0a0} {}", d.display()));
+            items.push(format!("  {}🚗🚙🚕🚓🚗🚙🚕🚓🚗🚕🚙🚗🚕🚙", d.display()));
         }
         items
     }
@@ -569,7 +559,6 @@ impl App {
         if parts.is_empty() {
             return;
         }
-
         if let Some(entry) = self.selected_entry() {
             #[cfg(windows)]
             {
@@ -577,6 +566,8 @@ impl App {
                     .arg("/C")
                     .args(&parts)
                     .arg(&entry.path)
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
                     .spawn();
             }
             #[cfg(not(windows))]
@@ -584,6 +575,8 @@ impl App {
                 let _ = std::process::Command::new(parts[0])
                     .args(&parts[1..])
                     .arg(&entry.path)
+                    .stdout(std::process::Stdio::null())
+                    .stderr(std::process::Stdio::null())
                     .spawn();
             }
         }
