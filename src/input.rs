@@ -235,6 +235,16 @@ pub fn handle_filelist_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers
             app.select_all();
         }
 
+        //select multiple
+        KeyCode::Char('J') => {
+            app.jump_buf.clear();
+            app.extend_selection(true);
+        }
+        KeyCode::Char('K') => {
+            app.jump_buf.clear();
+            app.extend_selection(false);
+        }
+
         // navigation
         KeyCode::Char('j') | KeyCode::Down => {
             app.jump_buf.clear();

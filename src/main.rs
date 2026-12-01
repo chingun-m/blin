@@ -155,6 +155,7 @@ pub struct App {
     clipboard_action: Option<ClipboardAction>,
     message: Option<String>,
     filter: String,
+    anchor: Option<usize>,
 }
 
 impl App {
@@ -190,6 +191,7 @@ impl App {
             clipboard_action: None,
             message: None,
             filter: String::new(),
+            anchor: None,
         })
     }
 
@@ -421,11 +423,11 @@ impl App {
                 .file_name()
                 .map(|n| n.to_string_lossy().to_string())
                 .unwrap_or_else(|| p.clone());
-            items.push(format!("  📍 {}", label));
+            items.push(format!("  \u{f435} {}", label));
         }
         items.push("-This PC-".to_string());
         for d in &self.drives {
-            items.push(format!("  {}🚗🚙🚕🚓🚗🚙🚕🚓🚗🚕🚙🚗🚕🚙", d.display()));
+            items.push(format!("  \u{f0a0} {}", d.display()));
         }
         items
     }
@@ -466,6 +468,7 @@ impl App {
     }
     fn clear_selection(&mut self) {
         self.selected_items.clear();
+        self.anchor = None;
     }
 
     fn copy_selected(&mut self) {
@@ -705,6 +708,35 @@ impl App {
 
         self.mode = Mode::Normal;
         self.reload();
+    }
+
+    fn extend_selection(&mut self, down: bool) {
+        if self.entries.is_empty() {
+            return;
+        }
+        let current = self.list_state.selected().unwrap_or(0);
+
+        // no selection yet means a fresh start, so anchor on the highlighted item
+        if self.selected_items.is_empty() || self.anchor.is_none() {
+            self.anchor = Some(current);
+        }
+
+        // move the cursor
+        let next = if down {
+            (current + 1).min(self.entries.len() - 1)
+        } else {
+            current.saturating_sub(1)
+        };
+        self.list_state.select(Some(next));
+
+        // select everything between the anchor and the cursor
+        let anchor = self.anchor.unwrap_or(current);
+        let (start, end) = if anchor <= next {
+            (anchor, next)
+        } else {
+            (next, anchor)
+        };
+        self.selected_items = (start..=end).collect();
     }
 }
 
