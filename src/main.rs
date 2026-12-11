@@ -159,6 +159,16 @@ pub struct App {
 }
 
 impl App {
+    fn open_default(&mut self) {
+        let path = match self.selected_entry() {
+            Some(e) => e.path.clone(),
+            None => return,
+        };
+
+        if let Err(e) = open::that_detached(&path) {
+            self.message = Some(format!("couldn't open: {}", e));
+        }
+    }
     fn new() -> io::Result<Self> {
         let config = Config::load();
         let show_hidden = config.show_hidden;

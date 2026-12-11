@@ -296,11 +296,13 @@ pub fn handle_filelist_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers
 
         // enter directory
         KeyCode::Enter => {
-            if let Some(entry) = app.selected_entry() {
-                if entry.is_dir && !entry.is_broken {
-                    let path = entry.path.clone();
-                    app.navigate_into(path);
-                }
+            let target = app.selected_entry()
+                .filter(|e| !e.is_broken)
+                .map(|e| (e.path.clone(), e.is_dir));
+            match target {
+                Some((path, true))  => app.navigate_into(path),
+                Some((_, false))    => app.open_default(),
+                None => {}
             }
         }
 
