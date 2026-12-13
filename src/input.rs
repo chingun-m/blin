@@ -166,6 +166,9 @@ pub fn handle_filelist_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers
                     "r" | "run" if !arg.is_empty() => {
                         app.run_with(arg);
                     }
+                    "cop" | "coffee" => {
+                        app.copy_path_to_clipboard();
+                    }
 
                     _ => {}
                 }
@@ -296,12 +299,13 @@ pub fn handle_filelist_key(app: &mut App, code: KeyCode, modifiers: KeyModifiers
 
         // enter directory
         KeyCode::Enter => {
-            let target = app.selected_entry()
+            let target = app
+                .selected_entry()
                 .filter(|e| !e.is_broken)
                 .map(|e| (e.path.clone(), e.is_dir));
             match target {
-                Some((path, true))  => app.navigate_into(path),
-                Some((_, false))    => app.open_default(),
+                Some((path, true)) => app.navigate_into(path),
+                Some((_, false)) => app.open_default(),
                 None => {}
             }
         }

@@ -205,6 +205,28 @@ impl App {
         })
     }
 
+    fn copy_path_to_clipboard(&mut self) {
+        let targets = self.get_targets();
+        if targets.is_empty() {
+            return;
+        }
+
+        let text = targets
+            .iter()
+            .map(|p| p.to_string_lossy().to_string())
+            .collect::<Vec<_>>()
+            .join("\n");
+
+        match arboard::Clipboard::new().and_then(|mut c| c.set_text(text)) {
+            Ok(_) => {
+                self.message = Some(format!("copied {} path(s) to clipboard", targets.len()));
+            }
+            Err(e) => {
+                self.message = Some(format!("clipboard failed: {}", e));
+            }
+        }
+    }
+
     fn compress_selected(&mut self) {
         let targets = self.get_targets();
         if targets.is_empty() {
